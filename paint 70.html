@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURUM | Luxury Paint & Color Studio</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        'aurum-black': '#0A0A0A',
+                        'aurum-charcoal': '#1A1A1A',
+                        'aurum-gold': '#C9A962',
+                        'aurum-gold-light': '#E5C585',
+                        'aurum-cream': '#F8F6F2',
+                        'aurum-stone': '#2D2D2D',
+                        'aurum-bronze': '#8B7355',
+                    },
+                    backgroundImage: {
+                        'gradient-luxury': 'linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 50%, #2D2D2D 100%)',
+                        'gradient-gold': 'linear-gradient(135deg, #C9A962 0%, #E5C585 50%, #C9A962 100%)',
+                    },
+                    boxShadow: {
+                        'luxury': '0 25px 80px -20px rgba(0,0,0,0.4)',
+                        'gold-glow': '0 0 40px rgba(201, 169, 98, 0.3)',
+                        'card': '0 4px 30px rgba(0, 0, 0, 0.1)',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0A0A0A;
+            color: #F8F6F2;
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0A0A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C9A962;
+            border-radius: 3px;
+        }
+
+        /* Gold Border Animation */
+        .gold-border {
+            position: relative;
+        }
+        .gold-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            padding: 1px;
+            border-radius: inherit;
+            background: linear-gradient(135deg, #C9A962, #E5C585, #C9A962);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        /* Glass Effect */
+        .glass {
+            background: rgba(26, 26, 26, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        /* Text Gradient */
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #C9A962, #E5C585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Selection Color */
+        ::selection {
+            background: #C9A962;
+            color: #0A0A0A;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+        const { motion, AnimatePresence, useScroll, useTransform } = window.Motion;
+
+        // --- DATA ---
+        const PRODUCTS = [
+            { id: 1, name: "Midnight Canvas", price: 1299, category: "Signature", finish: "Ultra Matte", image: "https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&q=80&w=800", badge: "Signature", description: "Deep charcoal with subtle warmth. Perfect for statement walls." },
+            { id: 2, name: "Pearl Essence", price: 1499, category: "Signature", finish: "Silk Velvet", image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&q=80&w=800", badge: "Bestseller", description: "Luminous white with pearl undertones for elegant spaces." },
+            { id: 3, name: "Golden Sand", price: 1399, category: "Warm", finish: "Satin", image: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&q=80&w=800", description: "Warm beige inspired by desert dunes at sunrise." },
+            { id: 4, name: "Bronze Mist", price: 1599, category: "Warm", finish: "Metallic", image: "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&q=80&w=800", badge: "New", description: "Subtle metallic finish with bronze undertones." },
+            { id: 5, name: "Sage Velvet", price: 1699, category: "Nature", finish: "Velvet", image: "https://images.unsplash.com/photo-1596236561196-6f8646d31116?auto=format&fit=crop&q=80&w=800", description: "Muted green with luxurious velvet texture." },
+            { id: 6, name: "Stone Grey", price: 1299, category: "Neutral", finish: "Matte", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800", description: "Cool grey reminiscent of polished marble." },
+            { id: 7, name: "Terracotta Dream", price: 1799, category: "Warm", finish: "Textured", image: "https://images.unsplash.com/photo-1588880331179-bc9b93a8cb5e?auto=format&fit=crop&q=80&w=800", description: "Rich earth tone with artisan texture finish." },
+            { id: 8, name: "Champagne Blush", price: 1899, category: "Signature", finish: "Silk", image: "https://images.unsplash.com/photo-1579783902614-a3fb39279c23?auto=format&fit=crop&q=80&w=800", badge: "Luxury", description: "Soft pink with champagne shimmer." },
+        ];
+
+        const COLLECTIONS = [
+            { name: "Signature Collection", image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&q=80&w=800", colors: ["#1A1A1A", "#F8F6F2", "#C9A962"] },
+            { name: "Warm Neutrals", image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4f9d?auto=format&fit=crop&q=80&w=800", colors: ["#8B7355", "#D4C4A8", "#F5F0E6"] },
+            { name: "Nature Inspired", image: "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?auto=format&fit=crop&q=80&w=800", colors: ["#6B7B6E", "#A8B5A0", "#E8EDE6"] },
+            { name: "Metallic Series", image: "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&q=80&w=800", colors: ["#C9A962", "#B8956A", "#E5C585"] },
+        ];
+
+        const TESTIMONIALS = [
+            { name: "Priya Malhotra", role: "Interior Designer", text: "AURUM paints have transformed how I design spaces. The finish quality is unparalleled.", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200" },
+            { name: "Arjun Kapoor", role: "Architect", text: "The color depth and longevity make AURUM my first choice for luxury projects.", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200" },
+            { name: "Meera Sharma", role: "Homeowner", text: "Our living room looks like a five-star hotel lobby. Absolutely stunning results.", image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=200" },
+        ];
+
+        // --- ICONS ---
+        const Icons = {
+            Bag: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>,
+            Search: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>,
+            Menu: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>,
+            X: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>,
+            Star: () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+            ArrowRight: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>,
+            Palette: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>,
+            Check: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+            Droplet: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>,
+            Shield: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+            Leaf: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>,
+            Phone: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+            Mail: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>,
+            MapPin: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
+            Instagram: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>,
+            Facebook: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>,
+            Twitter: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-12.7 14.5-5.4-4.6 1.9-10.4 1.9-10.4S3.6 9.3 3.6 6c0-2.6 2.2-4 4.3-4 2.3 0 4.1 1.9 4.1 1.9s1.6-1.2 3.7-1.2c2 0 3.3 1.3 3.3 1.3z"/></svg>,
+        };
+
+        // --- COMPONENTS ---
+
+        const Button = ({ children, variant = "primary", className = "", onClick, ...props }) => {
+            const baseStyle = "px-8 py-4 font-medium transition-all duration-500 flex items-center justify-center gap-3 text-sm tracking-widest uppercase";
+            const variants = {
+                primary: "bg-gradient-to-r from-aurum-gold to-aurum-gold-light text-aurum-black hover:shadow-gold-glow",
+                secondary: "border border-aurum-gold text-aurum-gold hover:bg-aurum-gold hover:text-aurum-black",
+                outline: "border border-aurum-cream/30 text-aurum-cream hover:border-aurum-gold hover:text-aurum-gold",
+                ghost: "text-aurum-cream/70 hover:text-aurum-gold bg-transparent"
+            };
+            
+            return (
+                <motion.button 
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className={`${baseStyle} ${variants[variant]} ${className}`}
+                    onClick={onClick}
+                    {...props}
+                >
+                    {children}
+                </motion.button>
+            );
+        };
+
+        const Navbar = ({ cartCount, onOpenCart, setView, scrolled }) => {
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+            return (
+                <>
+                    <nav className={`fixed top-0 w-full z-50 transition-all duration-700 ${scrolled ? 'glass py-4' : 'bg-transparent py-6'}`}>
+                        <div className="container mx-auto px-6 flex justify-between items-center">
+                            <motion.div 
+                                className="flex items-center gap-3 cursor-pointer"
+                                onClick={() => setView('home')}
+                                whileHover={{ scale: 1.02 }}
+                            >
+                                <div className="w-10 h-10 bg-gradient-to-br from-aurum-gold to-aurum-gold-light rounded-sm flex items-center justify-center text-aurum-black font-display font-bold text-xl">A</div>
+                                <span className="text-2xl font-display font-semibold tracking-widest text-aurum-cream">AURUM</span>
+                            </motion.div>
+
+                            <div className="hidden md:flex items-center gap-10">
+                                {['Home', 'Collections', 'Products', 'Inspiration', 'About'].map((item) => (
+                                    <motion.a 
+                                        key={item}
+                                        href={`#${item.toLowerCase()}`}
+                                        className="text-sm tracking-widest uppercase text-aurum-cream/70 hover:text-aurum-gold transition-colors relative group"
+                                        whileHover={{ y: -2 }}
+                                    >
+                                        {item}
+                                        <span className="absolute -bottom-1 left-0 w-0 h-px bg-aurum-gold transition-all duration-300 group-hover:w-full"></span>
+                                    </motion.a>
+                                ))}
+                            </div>
+
+                            <div className="flex items-center gap-6">
+                                <motion.button 
+                                    className="p-2 text-aurum-cream/70 hover:text-aurum-gold transition-colors"
+                                    whileHover={{ scale: 1.1 }}
+                                >
+                                    <Icons.Search />
+                                </motion.button>
+                                <motion.button 
+                                    className="relative p-2 text-aurum-cream/70 hover:text-aurum-gold transition-colors"
+                                    whileHover={{ scale: 1.1 }}
+                                    onClick={onOpenCart}
+                                >
+                                    <Icons.Bag />
+                                    {cartCount > 0 && (
+                                        <motion.span 
+                                            initial={{ scale: 0 }}
+                                            animate={{ scale: 1 }}
+                                            className="absolute -top-1 -right-1 w-5 h-5 bg-aurum-gold text-aurum-black text-xs flex items-center justify-center rounded-full font-bold"
+                                        >
+                                            {cartCount}
+                                        </motion.span>
+                                    )}
+                                </motion.button>
+                                <Button variant="primary" className="hidden md:flex py-3 px-6 text-xs" onClick={() => setView('contact')}>
+                                    Book Consultation
+                                </Button>
+                                <button className="md:hidden p-2 text-aurum-cream" onClick={() => setMobileMenuOpen(true)}>
+                                    <Icons.Menu />
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* Mobile Menu */}
+                    <AnimatePresence>
+                        {mobileMenuOpen && (
+                            <motion.div 
+                                initial={{ opacity: 0, x: '100%' }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: '100%' }}
+                                className="fixed inset-0 z-[60] bg-aurum-black md:hidden"
+                            >
+                                <div className="p-6 flex justify-between items-center border-b border-aurum-stone">
+                                    <span className="text-xl font-display">AURUM</span>
+                                    <button onClick={() => setMobileMenuOpen(false)} className="text-aurum-cream">
+                                        <Icons.X />
+                                    </button>
+                                </div>
+                                <div className="p-6 flex flex-col gap-6">
+                                    {['Home', 'Collections', 'Products', 'Inspiration', 'About', 'Contact'].map((item) => (
+                                        <a 
+                                            key={item}
+                                            href={`#${item.toLowerCase()}`}
+                                            className="text-lg font-display text-aurum-cream/80 hover:text-aurum-gold transition-colors"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                        >
+                                            {item}
+                                        </a>
+                                    ))}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </>
+            );
+        };
+
+        const Hero = ({ setView }) => {
+            const { scrollY } = useScroll();
+            const y = useTransform(scrollY, [0, 500], [0, 150]);
+            const opacity = useTransform(scrollY, [0, 400], [1, 0]);
+
+            return (
+                <section className="relative h-screen min-h-[800px] flex items-center justify-center overflow-hidden">
+                    {/* Background Video/Image */}
+                    <motion.div style={{ y, opacity }} className="absolute inset-0 z-0">
+                        <img 
+                            src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&q=80&w=2000" 
+                            alt="Luxury Interior" 
+                            className="w-full h-full object-cover opacity-40"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-aurum-black/80 via-aurum-black/50 to-aurum-black"></div>
+                    </motion.div>
+
+                    {/* Animated Particles */}
+                    <div className="absolute inset-0 z-0 overflow-hidden">
+                        {[...Array(20)].map((_, i) => (
+                            <motion.div
+                                key={i}
+                                className="absolute w-1 h-1 bg-aurum-gold/30 rounded-full"
+                                initial={{ 
+                                    x: Math.random() * window.innerWidth, 
+                                    y: Math.random() * window.innerHeight,
+                                    opacity: 0 
+                                }}
+                                animate={{ 
+                                    y: [null, Math.random() * -200],
+                                    opacity: [0, 0.5, 0]
+                                }}
+                                transition={{ 
+                                    duration: 3 + Math.random() * 3, 
+                                    repeat: Infinity,
+                                    delay: Math.random() * 2
+                                }}
+                            />
+                        ))}
+                    </div>
+                    
+                    <div className="container mx-auto px-6 relative z-10 pt-20">
+                        <motion.div 
+                            initial={{ opacity: 0, y: 50 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            className="max-w-5xl mx-auto text-center"
+                        >
+                            <motion.div 
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.3, duration: 0.8 }}
+                                className="inline-block mb-6"
+                            >
+                                <span className="px-6 py-2 border border-aurum-gold/50 rounded-full text-xs font-medium tracking-[0.3em] uppercase text-aurum-gold bg-aurum-gold/10">
+                                    Premium Interior Colors
+                                </span>
+                            </motion.div>
+                            
+                            <motion.h1 
+                                initial={{ opacity: 0, y: 30 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.5, duration: 1 }}
+                                className="text-5xl md:text-7xl lg:text-8xl font-display font-medium text-aurum-cream mb-8 leading-tight"
+                            >
+                                Where Color Meets <br/>
+                                <span className="text-gradient-gold italic">Extraordinary</span>
+                            </motion.h1>
+                            
+                            <motion.p 
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.7, duration: 0.8 }}
+                                className="text-lg md:text-xl text-aurum-cream/60 mb-12 max-w-2xl mx-auto font-light leading-relaxed"
+                            >
+                                Curated hues for the discerning. Transform your space with our award-winning luxury paint collection.
+                            </motion.p>
+                            
+                            <motion.div 
+                                initial={{ opacity: 0, y: 30 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.9, duration: 0.8 }}
+                                className="flex flex-col md:flex-row gap-6 justify-center"
+                            >
+                                <Button onClick={() => setView('shop')}>
+                                    Explore Collection <Icons.ArrowRight />
+                                </Button>
+                                <Button variant="outline" onClick={() => setView('contact')}>
+                                    Schedule Consultation
+                                </Button>
+                            </motion.div>
+                        </motion.div>
+                    </div>
+
+                    {/* Scroll Indicator */}
+                    <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 1.5, duration: 1 }}
+                        className="absolute bottom-10 left-1/2 -translate-x-1/2"
+                    >
+                        <motion.div 
+                            animate={{ y: [0, 10, 0] }}
+                            transition={{ duration: 2, repeat: Infinity }}
+                            className="w-6 h-10 border-2 border-aurum-gold/50 rounded-full flex justify-center pt-2"
+                        >
+                            <motion.div className="w-1 h-2 bg-aurum-gold rounded-full" />
+                        </motion.div>
+                    </motion.div>
+                </section>
+            );
+        };
+
+        const CollectionCard = ({ name, image, colors, index }) => (
+            <motion.div 
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, duration: 0.8 }}
+                whileHover={{ y: -15 }}
+                className="group relative h-[450px] overflow-hidden rounded-none cursor-pointer gold-border"
+            >
+                <img src={image} alt={name} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-aurum-black via-aurum-black/50 to-transparent"></div>
+                
+                <div className="absolute top-6 right-6 flex gap-2">
+                    {colors.map((color, i) => (
+                        <motion.div 
+                            key={i}
+                            className="w-6 h-6 rounded-full border-2 border-white/30"
+                            style={{ backgroundColor: color }}
+                            whileHover={{ scale: 1.3 }}
+                        />
+                    ))}
+                </div>
+                
+                <div className="absolute bottom-0 left-0 p-8 w-full">
+                    <motion.div className="h-px w-0 group-hover:w-16 bg-aurum-gold transition-all duration-500 mb-4"></motion.div>
+                    <h3 className="text-3xl font-display text-aurum-cream mb-2">{name}</h3>
+                    <motion.p 
+                        initial={{ opacity: 0, y: 10 }}
+                        whileHover={{ opacity: 1, y: 0 }}
+                        className="text-aurum-cream/60 text-sm flex items-center gap-2"
+                    >
+                        Explore Collection <Icons.ArrowRight />
+                    </motion.p>
+                </div>
+            </motion.div>
+        );
+
+        const ProductCard = ({ product, onClick, onAddToCart, index }) => (
+            <motion.div 
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, duration: 0.7 }}
+                className="group cursor-pointer"
+            >
+                <div className="relative h-80 overflow-hidden bg-aurum-stone mb-5 gold-border" onClick={() => onClick(product)}>
+                    {product.badge && (
+                        <span className="absolute top-4 left-4 bg-aurum-gold text-aurum-black px-4 py-1.5 text-[10px] uppercase tracking-widest font-bold">
+                            {product.badge}
+                        </span>
+                    )}
+                    <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileHover={{ opacity: 1, y: 0 }}
+                        className="absolute inset-0 bg-aurum-black/60 flex items-center justify-center"
+                    >
+                        <Button variant="primary" className="py-3 px-6 text-xs" onClick={(e) => { e.stopPropagation(); onAddToCart(product); }}>
+                            Quick Add
+                        </Button>
+                    </motion.div>
+                </div>
+                
+                <div onClick={() => onClick(product)}>
+                    <div className="flex justify-between items-start mb-2">
+                        <div>
+                            <p className="text-xs text-aurum-gold uppercase tracking-widest mb-1">{product.finish}</p>
+                            <h3 className="text-xl font-display text-aurum-cream">{product.name}</h3>
+                        </div>
+                        <span className="text-lg font-medium text-aurum-cream">₹{product.price.toLocaleString()}</span>
+                    </div>
+                    <p className="text-sm text-aurum-cream/50 line-clamp-2">{product.description}</p>
+                </div>
+            </motion.div>
+        );
+
+        const ProductModal = ({ product, onClose, onAddToCart }) => {
+            const [size, setSize] = useState('1L');
+            const [activeTab, setActiveTab] = useState('about');
+            
+            if (!product) return null;
+
+            const prices = { '1L': product.price, '4L': Math.floor(product.price * 2.8), '10L': Math.floor(product.price * 6.5) };
+
+            return (
+                <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 md:p-8">
+                    <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute inset-0 bg-aurum-black/80 backdrop-blur-sm" 
+                        onClick={onClose}
+                    />
+                    <motion.div 
+                        initial={{ opacity: 0, scale: 0.9, y: 50 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.9, y: 50 }}
+                        className="relative bg-aurum-charcoal w-full max-w-6xl max-h-[90vh] overflow-y-auto rounded-sm shadow-luxury flex flex-col md:flex-row gold-border"
+                    >
+                        <button onClick={onClose} className="absolute top-6 right-6 z-10 p-3 bg-aurum-black/50 text-aurum-cream rounded-sm hover:bg-aurum-gold hover:text-aurum-black transition-colors">
+                            <Icons.X />
+                        </button>
+
+                        <div className="w-full md:w-1/2 bg-aurum-stone h-[400px] md:h-auto relative">
+                            <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                            <div className="absolute bottom-6 left-6 flex gap-2">
+                                {['#1A1A1A', '#C9A962', '#F8F6F2'].map((color, i) => (
+                                    <div key={i} className="w-8 h-8 rounded-sm border-2 border-white/30" style={{ backgroundColor: color }} />
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col">
+                            <div className="mb-8">
+                                <span className="text-xs font-bold text-aurum-gold uppercase tracking-[0.2em]">{product.category} Collection</span>
+                                <h2 className="text-5xl font-display text-aurum-cream mt-3 mb-4">{product.name}</h2>
+                                <div className="flex items-center gap-3 text-sm text-aurum-cream/60">
+                                    <div className="flex text-aurum-gold">
+                                        {[...Array(5)].map((_, i) => <Icons.Star key={i} />)}
+                                    </div>
+                                    <span>(4.9 / 120 reviews)</span>
+                                </div>
+                            </div>
+
+                            <div className="mb-8">
+                                <p className="text-xs text-aurum-cream/50 uppercase tracking-widest mb-4">Select Size</p>
+                                <div className="flex gap-4 mb-6">
+                                    {['1L', '4L', '10L'].map(s => (
+                                        <motion.button 
+                                            key={s}
+                                            whileHover={{ scale: 1.05 }}
+                                            whileTap={{ scale: 0.95 }}
+                                            onClick={() => setSize(s)}
+                                            className={`px-6 py-3 border text-sm uppercase tracking-widest transition-all ${size === s ? 'border-aurum-gold bg-aurum-gold text-aurum-black' : 'border-aurum-stone text-aurum-cream/60 hover:border-aurum-cream/50'}`}
+                                        >
+                                            {s}
+                                        </motion.button>
+                                    ))}
+                                </div>
+                                <div className="flex items-end gap-4">
+                                    <span className="text-4xl font-display text-aurum-gold">₹{prices[size].toLocaleString()}</span>
+                                    <span className="text-sm text-aurum-cream/40 mb-2">inclusive of all taxes</span>
+                                </div>
+                            </div>
+
+                            <div className="flex border-b border-aurum-stone mb-8">
+                                {['about', 'specs', 'reviews'].map(tab => (
+                                    <button 
+                                        key={tab}
+                                        onClick={() => setActiveTab(tab)}
+                                        className={`pb-4 px-6 text-xs uppercase tracking-widest transition-colors relative ${activeTab === tab ? 'text-aurum-gold' : 'text-aurum-cream/40 hover:text-aurum-cream/70'}`}
+                                    >
+                                        {tab}
+                                        {activeTab === tab && <motion.div layoutId="tab-line" className="absolute bottom-0 left-0 right-0 h-px bg-aurum-gold" />}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="flex-1 overflow-y-auto pr-4 text-sm text-aurum-cream/60 leading-relaxed space-y-4">
+                                {activeTab === 'about' && (
+                                    <>
+                                        <p className="text-aurum-cream/80">{product.description}</p>
+                                        <h4 className="font-display text-lg text-aurum-cream mt-6 mb-3">Why This Shade</h4>
+                                        <ul className="space-y-2">
+                                            <li className="flex items-center gap-3"><Icons.Check /><span className="text-aurum-cream/70">Creates depth and sophistication</span></li>
+                                            <li className="flex items-center gap-3"><Icons.Check /><span className="text-aurum-cream/70">Pairs with modern & classic decor</span></li>
+                                            <li className="flex items-center gap-3"><Icons.Check /><span className="text-aurum-cream/70">Timeless appeal</span></li>
+                                        </ul>
+                                    </>
+                                )}
+                                {activeTab === 'specs' && (
+                                    <div className="grid grid-cols-2 gap-6">
+                                        {[
+                                            { label: 'Finish', value: product.finish },
+                                            { label: 'Coverage', value: '120-140 sq ft/L' },
+                                            { label: 'Dry Time', value: '30 min (Touch)' },
+                                            { label: 'Washability', value: 'Highly Washable' },
+                                            { label: 'VOC Content', value: 'Low VOC' },
+                                            { label: 'Suitable For', value: 'Interior Walls' },
+                                        ].map((spec, i) => (
+                                            <div key={i}>
+                                                <span className="block text-xs text-aurum-cream/40 uppercase tracking-wider mb-1">{spec.label}</span>
+                                                <span className="text-aurum-cream/80">{spec.value}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                                {activeTab === 'reviews' && (
+                                    <div className="space-y-6">
+                                        {[
+                                            { name: 'Riya K.', text: 'Absolutely love the finish. Looks expensive.', rating: 5 },
+                                            { name: 'Amit D.', text: 'Perfect color match. Very smooth application.', rating: 5 },
+                                        ].map((review, i) => (
+                                            <div key={i} className="border-b border-aurum-stone pb-4">
+                                                <div className="flex justify-between items-center mb-2">
+                                                    <span className="text-aurum-cream font-medium">{review.name}</span>
+                                                    <div className="flex text-aurum-gold">{[...Array(review.rating)].map((_, j) => <Icons.Star key={j} />)}</div>
+                                                </div>
+                                                <p className="text-aurum-cream/60 text-sm">{review.text}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="mt-8 pt-8 border-t border-aurum-stone flex gap-4">
+                                <Button className="flex-1" onClick={() => { onAddToCart({...product, selectedSize: size, finalPrice: prices[size]}); onClose(); }}>
+                                    Add to Cart
+                                </Button>
+                                <Button variant="outline" className="px-6">
+                                    <Icons.Palette />
+                                </Button>
+                            </div>
+                        </div>
+                    </motion.div>
+                </div>
+            );
+        };
+
+        const CartDrawer = ({ isOpen, onClose, cart, onRemove, onUpdateQty }) => {
+            const total = cart.reduce((acc, item) => acc + (item.finalPrice * item.qty), 0);
+
+            return (
+                <AnimatePresence>
+                    {isOpen && (
+                        <>
+                            <motion.div 
+                                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                                className="fixed inset-0 bg-aurum-black/60 backdrop-blur-sm z-[80]" onClick={onClose}
+                            />
+                            <motion.div 
+                                initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+                                transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                                className="fixed top-0 right-0 h-full w-full md:w-[500px] bg-aurum-charcoal z-[90] shadow-luxury flex flex-col gold-border"
+                            >
+                                <div className="p-8 border-b border-aurum-stone flex justify-between items-center">
+                                    <h2 className="text-3xl font-display text-aurum-cream">Your Selection</h2>
+                                    <button onClick={onClose} className="p-2 text-aurum-cream/60 hover:text-aurum-gold transition-colors"><Icons.X /></button>
+                                </div>
+
+                                <div className="flex-1 overflow-y-auto p-8 space-y-6">
+                                    {cart.length === 0 ? (
+                                        <div className="h-full flex flex-col items-center justify-center text-aurum-cream/40 space-y-6">
+                                            <div className="w-20 h-20 border border-aurum-stone rounded-full flex items-center justify-center">
+                                                <Icons.Bag />
+                                            </div>
+                                            <p className="text-lg">Your cart is empty</p>
+                                            <Button variant="outline" onClick={onClose}>Continue Browsing</Button>
+                                        </div>
+                                    ) : (
+                                        cart.map((item, idx) => (
+                                            <motion.div 
+                                                key={`${item.id}-${idx}`}
+                                                initial={{ opacity: 0, x: 20 }}
+                                                animate={{ opacity: 1, x: 0 }}
+                                                className="flex gap-5"
+                                            >
+                                                <img src={item.image} alt={item.name} className="w-24 h-24 object-cover rounded-sm bg-aurum-stone" />
+                                                <div className="flex-1">
+                                                    <div className="flex justify-between items-start mb-2">
+                                                        <h4 className="font-display text-lg text-aurum-cream">{item.name}</h4>
+                                                        <button onClick={() => onRemove(idx)} className="text-aurum-cream/40 hover:text-aurum-gold transition-colors"><Icons.X /></button>
+                                                    </div>
+                                                    <p className="text-xs text-aurum-cream/50 mb-3">{item.selectedSize} | {item.finish}</p>
+                                                    <div className="flex justify-between items-center">
+                                                        <div className="flex items-center border border-aurum-stone">
+                                                            <button onClick={() => onUpdateQty(idx, -1)} className="px-3 py-2 hover:bg-aurum-stone transition-colors text-aurum-cream">-</button>
+                                                            <span className="px-4 text-sm text-aurum-cream">{item.qty}</span>
+                                                            <button onClick={() => onUpdateQty(idx, 1)} className="px-3 py-2 hover:bg-aurum-stone transition-colors text-aurum-cream">+</button>
+                                                        </div>
+                                                        <span className="font-display text-lg text-aurum-gold">₹{(item.finalPrice * item.qty).toLocaleString()}</span>
+                                                    </div>
+                                                </div>
+                                            </motion.div>
+                                        ))
+                                    )}
+                                </div>
+
+                                {cart.length > 0 && (
+                                    <div className="p-8 border-t border-aurum-stone bg-aurum-black">
+                                        <div className="flex justify-between items-center mb-6">
+                                            <span className="text-aurum-cream/60 uppercase tracking-widest text-sm">Subtotal</span>
+                                            <span className="text-2xl font-display text-aurum-gold">₹{total.toLocaleString()}</span>
+                                        </div>
+                                        <Button className="w-full mb-4">Proceed to Checkout</Button>
+                                        <p className="text-xs text-aurum-cream/40 text-center">Free shipping on orders above ₹5,000</p>
+                                    </div>
+                                )}
+                            </motion.div>
+                        </>
+                    )}
+                </AnimatePresence>
+            );
+        };
+
+        const FeatureCard = ({ icon: Icon, title, description, index }) => (
+            <motion.div 
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.15, duration: 0.7 }}
+                className="group p-8 border border-aurum-stone hover:border-aurum-gold/50 transition-colors duration-500"
+            >
+                <div className="w-14 h-14 bg-aurum-stone group-hover:bg-aurum-gold transition-colors duration-500 flex items-center justify-center mb-6">
+                    <div className="text-aurum-gold group-hover:text-aurum-black transition-colors">
+                        <Icon />
+                    </div>
+                </div>
+                <h3 className="text-xl font-display text-aurum-cream mb-3">{title}</h3>
+                <p className="text-aurum-cream/50 text-sm leading-relaxed">{description}</p>
+            </motion.div>
+        );
+
+        const TestimonialCard = ({ testimonial, index }) => (
+            <motion.div 
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.2, duration: 0.8 }}
+                className="p-10 bg-aurum-stone/30 border border-aurum-stone hover:border-aurum-gold/30 transition-colors duration-500"
+            >
+                <div className="flex text-aurum-gold mb-6">
+                    {[...Array(5)].map((_, i) => <Icons.Star key={i} />)}
+                </div>
+                <p className="text-lg text-aurum-cream/80 leading-relaxed mb-8 font-light">"{testimonial.text}"</p>
+                <div className="flex items-center gap-4">
+                    <img src={testimonial.image} alt={testimonial.name} className="w-14 h-14 rounded-full object-cover border-2 border-aurum-gold/30" />
+                    <div>
+                        <p className="font-display text-aurum-cream">{testimonial.name}</p>
+                        <p className="text-xs text-aurum-cream/40 uppercase tracking-widest">{testimonial.role}</p>
+                    </div>
+                </div>
+            </motion.div>
+        );
+
+        const Footer = () => (
+            <footer className="bg-aurum-black border-t border-aurum-stone pt-20 pb-10">
+                <div className="container mx-auto px-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                        <div>
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="w-10 h-10 bg-gradient-to-br from-aurum-gold to-aurum-gold-light rounded-sm flex items-center justify-center text-aurum-black font-display font-bold text-xl">A</div>
+                                <span className="text-2xl font-display font-semibold tracking-widest text-aurum-cream">AURUM</span>
+                            </div>
+                            <p className="text-aurum-cream/50 text-sm leading-relaxed mb-8">
+                                Redefining luxury interiors with premium, eco-conscious paints curated for the modern connoisseur.
+                            </p>
+                            <div className="flex gap-4">
+                                {[Icons.Instagram, Icons.Facebook, Icons.Twitter].map((Icon, i) => (
+                                    <motion.a 
+                                        key={i}
+                                        href="#"
+                                        whileHover={{ scale: 1.1, y: -2 }}
+                                        className="w-10 h-10 border border-aurum-stone flex items-center justify-center text-aurum-cream/60 hover:border-aurum-gold hover:text-aurum-gold transition-colors"
+                                    >
+                                        <Icon />
+                                    </motion.a>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 className="text-sm font-bold uppercase tracking-widest text-aurum-gold mb-8">Collections</h4>
+                            <ul className="space-y-4 text-sm text-aurum-cream/60">
+                                {['Signature Series', 'Warm Neutrals', 'Nature Inspired', 'Metallic Finish', 'Custom Colors'].map(item => (
+                                    <li key={item} className="hover:text-aurum-gold cursor-pointer transition-colors">{item}</li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h4 className="text-sm font-bold uppercase tracking-widest text-aurum-gold mb-8">Support</h4>
+                            <ul className="space-y-4 text-sm text-aurum-cream/60">
+                                {['Contact Us', 'Shipping & Returns', 'FAQ', 'Color Consultation', 'Trade Program'].map(item => (
+                                    <li key={item} className="hover:text-aurum-gold cursor-pointer transition-colors">{item}</li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h4 className="text-sm font-bold uppercase tracking-widest text-aurum-gold mb-8">Newsletter</h4>
+                            <p className="text-aurum-cream/50 text-sm mb-6">Subscribe for exclusive offers and design inspiration.</p>
+                            <div className="flex">
+                                <input type="email" placeholder="Email Address" className="bg-aurum-stone/50 border border-aurum-stone px-5 py-3 text-sm w-full focus:outline-none focus:border-aurum-gold text-aurum-cream" />
+                                <button className="bg-aurum-gold text-aurum-black px-6 py-3 text-sm font-bold uppercase tracking-widest hover:bg-aurum-gold-light transition-colors">Join</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="border-t border-aurum-stone pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-aurum-cream/40">
+                        <p>&copy; 2026 AURUM Paints. All rights reserved.</p>
+                        <p className="mt-4 md:mt-0 font-display italic">Website Developed by Mithun v</p>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        // --- MAIN APP ---
+
+        const App = () => {
+            const [view, setView] = useState('home');
+            const [cartOpen, setCartOpen] = useState(false);
+            const [selectedProduct, setSelectedProduct] = useState(null);
+            const [cart, setCart] = useState([]);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [filterCategory, setFilterCategory] = useState('All');
+            const [scrolled, setScrolled] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 100);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const addToCart = (product) => {
+                setCart(prev => {
+                    const existing = prev.find(item => item.id === product.id && item.selectedSize === product.selectedSize);
+                    if (existing) {
+                        return prev.map(item => item === existing ? { ...item, qty: item.qty + 1 } : item);
+                    }
+                    return [...prev, { ...product, qty: 1 }];
+                });
+                setCartOpen(true);
+            };
+
+            const removeFromCart = (index) => setCart(prev => prev.filter((_, i) => i !== index));
+
+            const updateQty = (index, delta) => {
+                setCart(prev => prev.map((item, i) => {
+                    if (i === index) {
+                        const newQty = item.qty + delta;
+                        return newQty > 0 ? { ...item, qty: newQty } : item;
+                    }
+                    return item;
+                }));
+            };
+
+            const filteredProducts = useMemo(() => {
+                return PRODUCTS.filter(p => {
+                    const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.category.toLowerCase().includes(searchTerm.toLowerCase());
+                    const matchesCategory = filterCategory === 'All' || p.category === filterCategory;
+                    return matchesSearch && matchesCategory;
+                });
+            }, [searchTerm, filterCategory]);
+
+            const categories = ['All', ...new Set(PRODUCTS.map(p => p.category))];
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Navbar cartCount={cart.reduce((acc, item) => acc + item.qty, 0)} onOpenCart={() => setCartOpen(true)} setView={setView} scrolled={scrolled} />
+                    
+                    <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} cart={cart} onRemove={removeFromCart} onUpdateQty={updateQty} />
+
+                    <AnimatePresence mode="wait">
+                        {selectedProduct && (
+                            <ProductModal product={selectedProduct} onClose={() => setSelectedProduct(null)} onAddToCart={addToCart} />
+                        )}
+                    </AnimatePresence>
+
+                    <main className="flex-grow">
+                        {view === 'home' && (
+                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                                <Hero setView={setView} />
+                                
+                                {/* Collections */}
+                                <section id="collections" className="py-24 container mx-auto px-6">
+                                    <motion.div 
+                                        initial={{ opacity: 0, y: 30 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                        className="text-center mb-20"
+                                    >
+                                        <span className="text-aurum-gold text-xs uppercase tracking-[0.3em] mb-4 block">Curated Selections</span>
+                                        <h2 className="text-5xl md:text-6xl font-display text-aurum-cream mb-6">Our Collections</h2>
+                                        <p className="text-aurum-cream/50 max-w-2xl mx-auto text-lg">Discover our hand-picked selections designed to elevate your interior aesthetics.</p>
+                                    </motion.div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                        {COLLECTIONS.map((col, i) => (
+                                            <CollectionCard key={i} {...col} index={i} />
+                                        ))}
+                                    </div>
+                                </section>
+
+                                {/* Features */}
+                                <section className="py-24 bg-aurum-charcoal">
+                                    <div className="container mx-auto px-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                            <FeatureCard 
+                                                icon={Icons.Droplet}
+                                                title="Premium Formulation"
+                                                description="Advanced technology for superior coverage, durability, and a flawless finish that lasts."
+                                                index={0}
+                                            />
+                                            <FeatureCard 
+                                                icon={Icons.Leaf}
+                                                title="Eco-Conscious"
+                                                description="Low VOC, eco-certified formulations that are safe for your family and the environment."
+                                                index={1}
+                                            />
+                                            <FeatureCard 
+                                                icon={Icons.Shield}
+                                                title="Long-Lasting Protection"
+                                                description="Scratch-resistant, washable, and designed to maintain its beauty for years to come."
+                                                index={2}
+                                            />
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* Products */}
+                                <section id="products" className="py-24 container mx-auto px-6">
+                                    <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                                        <motion.div
+                                            initial={{ opacity: 0, x: -30 }}
+                                            whileInView={{ opacity: 1, x: 0 }}
+                                            viewport={{ once: true }}
+                                        >
+                                            <span className="text-aurum-gold text-xs uppercase tracking-[0.3em] mb-4 block">Signature Shades</span>
+                                            <h2 className="text-5xl md:text-6xl font-display text-aurum-cream">Featured Products</h2>
+                                        </motion.div>
+                                        <Button variant="outline" onClick={() => setView('shop')}>View All Products</Button>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                                        {PRODUCTS.slice(0, 4).map((product, i) => (
+                                            <ProductCard 
+                                                key={product.id} 
+                                                product={product} 
+                                                index={i}
+                                                onClick={setSelectedProduct}
+                                                onAddToCart={addToCart}
+                                            />
+                                        ))}
+                                    </div>
+                                </section>
+
+                                {/* Inspiration */}
+                                <section id="inspiration" className="py-24 bg-aurum-charcoal">
+                                    <div className="container mx-auto px-6">
+                                        <motion.div 
+                                            initial={{ opacity: 0, y: 30 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true }}
+                                            className="text-center mb-16"
+                                        >
+                                            <span className="text-aurum-gold text-xs uppercase tracking-[0.3em] mb-4 block">Design Inspiration</span>
+                                            <h2 className="text-5xl md:text-6xl font-display text-aurum-cream">Transform Your Space</h2>
+                                        </motion.div>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                            {[
+                                                { title: "Modern Living", subtitle: "Featuring: Midnight Canvas & Pearl Essence", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&q=80&w=800" },
+                                                { title: "Serene Bedroom", subtitle: "Featuring: Sage Velvet & Golden Sand", image: "https://images.unsplash.com/photo-1616594039964-40891a909d99?auto=format&fit=crop&q=80&w=800" },
+                                            ].map((item, i) => (
+                                                <motion.div 
+                                                    key={i}
+                                                    initial={{ opacity: 0, y: 40 }}
+                                                    whileInView={{ opacity: 1, y: 0 }}
+                                                    viewport={{ once: true }}
+                                                    transition={{ delay: i * 0.2 }}
+                                                    className="relative h-[500px] group overflow-hidden gold-border"
+                                                >
+                                                    <img src={item.image} alt={item.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-aurum-black via-aurum-black/40 to-transparent"></div>
+                                                    <div className="absolute bottom-0 left-0 p-10">
+                                                        <h3 className="text-3xl font-display text-aurum-cream mb-2">{item.title}</h3>
+                                                        <p className="text-aurum-cream/60 mb-6">{item.subtitle}</p>
+                                                        <Button variant="outline" className="py-3 px-6 text-xs">Get This Look</Button>
+                                                    </div>
+                                                </motion.div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* Testimonials */}
+                                <section className="py-24 container mx-auto px-6">
+                                    <motion.div 
+                                        initial={{ opacity: 0, y: 30 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                        className="text-center mb-16"
+                                    >
+                                        <span className="text-aurum-gold text-xs uppercase tracking-[0.3em] mb-4 block">Client Stories</span>
+                                        <h2 className="text-5xl md:text-6xl font-display text-aurum-cream">What They Say</h2>
+                                    </motion.div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                        {TESTIMONIALS.map((t, i) => (
+                                            <TestimonialCard key={i} testimonial={t} index={i} />
+                                        ))}
+                                    </div>
+                                </section>
+
+                                {/* CTA */}
+                                <section className="py-24 bg-gradient-luxury relative overflow-hidden">
+                                    <div className="absolute inset-0 opacity-10">
+                                        <div className="absolute top-0 left-0 w-96 h-96 bg-aurum-gold rounded-full blur-[200px]"></div>
+                                        <div className="absolute bottom-0 right-0 w-96 h-96 bg-aurum-gold rounded-full blur-[200px]"></div>
+                                    </div>
+                                    <div className="container mx-auto px-6 relative z-10 text-center">
+                                        <motion.h2 
+                                            initial={{ opacity: 0, y: 30 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true }}
+                                            className="text-5xl md:text-7xl font-display text-aurum-cream mb-8"
+                                        >
+                                    Ready to Transform <br/>
+                                            <span className="text-gradient-gold italic">Your Space?</span>
+                                        </motion.h2>
+                                        <motion.p 
+                                            initial={{ opacity: 0, y: 20 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true }}
+                                            transition={{ delay: 0.2 }}
+                                            className="text-aurum-cream/60 text-lg mb-10 max-w-2xl mx-auto"
+                                        >
+                                            Book a complimentary consultation with our color experts and discover the perfect palette for your home.
+                                        </motion.p>
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 20 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true }}
+                                            transition={{ delay: 0.4 }}
+                                        >
+                                            <Button onClick={() => setView('contact')}>Book Your Consultation</Button>
+                                        </motion.div>
+                                    </div>
+                                </section>
+                            </motion.div>
+                        )}
+
+                        {view === 'shop' && (
+                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pt-40 pb-24 container mx-auto px-6 min-h-screen">
+                                <motion.div 
+                                    initial={{ opacity: 0, y: 30 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="flex flex-col md:flex-row justify-between items-center mb-16 gap-6"
+                                >
+                                    <h1 className="text-6xl font-display text-aurum-cream">All Products</h1>
+                                    <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
+                                        <div className="relative">
+                                            <input 
+                                                type="text" 
+                                                placeholder="Search shades..." 
+                                                className="pl-12 pr-6 py-4 border border-aurum-stone bg-aurum-charcoal text-aurum-cream rounded-sm w-full md:w-80 focus:outline-none focus:border-aurum-gold transition-colors"
+                                                value={searchTerm}
+                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                            />
+                                            <div className="absolute left-4 top-4 text-aurum-cream/40"><Icons.Search /></div>
+                                        </div>
+                                        <select 
+                                            className="px-6 py-4 border border-aurum-stone bg-aurum-charcoal text-aurum-cream rounded-sm focus:outline-none cursor-pointer focus:border-aurum-gold transition-colors"
+                                            value={filterCategory}
+                                            onChange={(e) => setFilterCategory(e.target.value)}
+                                        >
+                                            {categories.map(c => <option key={c} value={c}>{c}</option>)}
+                                        </select>
+                                    </div>
+                                </motion.div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                                    {filteredProducts.map((product, i) => (
+                                        <ProductCard 
+                                            key={product.id} 
+                                            product={product} 
+                                            index={i}
+                                            onClick={setSelectedProduct}
+                                            onAddToCart={addToCart}
+                                        />
+                                    ))}
+                                </div>
+                                {filteredProducts.length === 0 && (
+                                    <div className="text-center py-20 text-aurum-cream/40">
+                                        <p className="text-2xl font-display mb-4">No products found</p>
+                                        <Button variant="outline" onClick={() => {setSearchTerm(''); setFilterCategory('All')}}>Clear Filters</Button>
+                                    </div>
+                                )}
+                            </motion.div>
+                        )}
+
+                        {view === 'contact' && (
+                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pt-40 pb-24 container mx-auto px-6 min-h-screen flex items-center">
+                                <div className="max-w-5xl mx-auto w-full flex flex-col md:flex-row gold-border">
+                                    <div className="w-full md:w-2/5 bg-gradient-to-br from-aurum-gold to-aurum-gold-light p-12 flex flex-col justify-between">
+                                        <div>
+                                            <h2 className="text-4xl font-display text-aurum-black mb-6">Let's Create Something Beautiful</h2>
+                                            <p className="text-aurum-black/70 mb-10 text-lg">Book a complimentary consultation with our color experts.</p>
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-4 text-aurum-black/80">
+                                                    <Icons.Phone />
+                                                    <span>+91 98765 43210</span>
+                                                </div>
+                                                <div className="flex items-center gap-4 text-aurum-black/80">
+                                                    <Icons.Mail />
+                                                    <span>hello@aurum.com</span>
+                                                </div>
+                                                <div className="flex items-center gap-4 text-aurum-black/80">
+                                                    <Icons.MapPin />
+                                                    <span>123 Design District, Mumbai</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="mt-12 pt-12 border-t border-aurum-black/20">
+                                            <p className="text-aurum-black/60 text-sm">Mon - Sat: 10AM - 7PM</p>
+                                        </div>
+                                    </div>
+                                    <div className="w-full md:w-3/5 bg-aurum-charcoal p-12">
+                                        <form className="space-y-8" onSubmit={(e) => { e.preventDefault(); alert('Consultation Request Sent!'); setView('home'); }}>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                                <div>
+                                                    <label className="block text-xs font-bold uppercase tracking-widest text-aurum-gold mb-3">Name</label>
+                                                    <input type="text" required className="w-full bg-aurum-stone/50 border border-aurum-stone px-5 py-4 text-aurum-cream focus:outline-none focus:border-aurum-gold transition-colors rounded-sm" />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-bold uppercase tracking-widest text-aurum-gold mb-3">Email</label>
+                                                    <input type="email" required className="w-full bg-aurum-stone/50 border border-aurum-stone px-5 py-4 text-aurum-cream focus:outline-none focus:border-aurum-gold transition-colors rounded-sm" />
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-bold uppercase tracking-widest text-aurum-gold mb-3">Phone</label>
+                                                <input type="tel" className="w-full bg-aurum-stone/50 border border-aurum-stone px-5 py-4 text-aurum-cream focus:outline-none focus:border-aurum-gold transition-colors rounded-sm" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-bold uppercase tracking-widest text-aurum-gold mb-3">Message</label>
+                                                <textarea rows="5" className="w-full bg-aurum-stone/50 border border-aurum-stone px-5 py-4 text-aurum-cream focus:outline-none focus:border-aurum-gold transition-colors rounded-sm resize-none"></textarea>
+                                            </div>
+                                            <Button className="w-full">Request Consultation</Button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        )}
+                    </main>
+
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
